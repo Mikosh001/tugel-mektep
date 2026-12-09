@@ -14,7 +14,12 @@ const owned=()=>kit&&Object.values(kit.tokens||{}).includes(token)?kit:null;
 function notify(text){toastEl.classList.add("show");toastEl.textContent=text;clearTimeout(toastTimer);toastTimer=setTimeout(()=>{toastEl.classList.remove("show");toastEl.textContent="";},3000);}
 function status(ok){connection=ok;const el=document.querySelector("#network");if(el){el.classList.toggle("offline",!ok);el.innerHTML="<i></i>"+(ok?"Байланыс бар":"Қайта қосылуда");}}
 async function api(op,options={},auth=token){
- if(location.hostname.endsWith("github.io"))return staticApi(op,options,auth);
+ if(location.hostname.endsWith("github.io")){
+  const res=await staticApi(op,options,auth);
+  if(res.status===204)return null;
+  let body;try{body=await res.json();}catch{throw new Error("Серверге қосылу мүмкін болмады.");}
+  if(!res.ok){const err=new Error(body.error||"Қате шықты.");err.status=res.status;throw err;}return body;
+ }
  const headers={"Accept":"application/json",...(auth?{Authorization:"Bearer "+auth}:{}),...(options.body?{"Content-Type":"application/json"}:{})};
  const res=await fetch("/api/tugel/"+op,{...options,cache:"no-store",headers});
  if(res.status===204)return null;
