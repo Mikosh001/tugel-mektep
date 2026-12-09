@@ -2,6 +2,7 @@ import {landing} from "./landing.js";
 import {roleNames,services,icon,esc,days,dayText,eduQuiz} from "./shared.js";
 import {shell,content,newView} from "./views.js";
 import {publicPages,publicDialog,cabinetDialog} from "./dialogs.js";
+import {staticApi} from "./local-api.js";
 
 const root=document.querySelector("#tugel"),overlay=document.querySelector("#overlay"),toastEl=document.querySelector("#toast");
 const kitKey="tugel.demo.v1", tokenKey="tugel.tab.v1";
@@ -13,6 +14,7 @@ const owned=()=>kit&&Object.values(kit.tokens||{}).includes(token)?kit:null;
 function notify(text){toastEl.classList.add("show");toastEl.textContent=text;clearTimeout(toastTimer);toastTimer=setTimeout(()=>{toastEl.classList.remove("show");toastEl.textContent="";},3000);}
 function status(ok){connection=ok;const el=document.querySelector("#network");if(el){el.classList.toggle("offline",!ok);el.innerHTML="<i></i>"+(ok?"Байланыс бар":"Қайта қосылуда");}}
 async function api(op,options={},auth=token){
+ if(location.hostname.endsWith("github.io"))return staticApi(op,options,auth);
  const headers={"Accept":"application/json",...(auth?{Authorization:"Bearer "+auth}:{}),...(options.body?{"Content-Type":"application/json"}:{})};
  const res=await fetch("/api/tugel/"+op,{...options,cache:"no-store",headers});
  if(res.status===204)return null;
